@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Starko — منصة المهام</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   RESET + ROOT
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060810;
+  --s1:#0b0f1a;
+  --s2:#111827;
+  --s3:#1a2236;
+  --s4:#1f2d45;
+  --bd:#1e2d45;
+  --bd2:#263550;
+  --bd3:#2e3f5e;
+
+  --blue:#3b82f6;
+  --blue-d:#1d4ed8;
+  --blue-glow:rgba(59,130,246,.18);
+  --green:#22c55e;
+  --green-d:#16a34a;
+  --green-glow:rgba(34,197,94,.18);
+  --orange:#f59e0b;
+  --orange-glow:rgba(245,158,11,.15);
+  --red:#ef4444;
+  --red-glow:rgba(239,68,68,.15);
+  --purple:#a855f7;
+  --purple-glow:rgba(168,85,247,.15);
+  --cyan:#06b6d4;
+
+  --t1:#f0f4ff;
+  --t2:#7a8fb5;
+  --t3:#3d4f6e;
+
+  --font:'Cairo',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:16px;
+  --r-xl:20px;
+
+  --sh:0 4px 24px rgba(0,0,0,.45);
+  --sh-lg:0 8px 48px rgba(0,0,0,.6);
+}
+
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--t1);overflow-x:hidden}
+.hide{display:none!important}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--bd3)}
+
+/* ═══════════════════════════════════════════
+   AUTH PAGES
+═══════════════════════════════════════════ */
+.auth-page{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% -5%,rgba(59,130,246,.12),transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%,rgba(168,85,247,.07),transparent 50%),
+    var(--bg);
+}
+.auth-box{
+  width:100%;max-width:430px;
+  background:var(--s1);
+  border:1px solid var(--bd2);
+  border-radius:var(--r-xl);
+  padding:40px 36px;
+  box-shadow:var(--sh-lg),0 0 0 1px rgba(59,130,246,.04);
+  animation:fadeUp .4s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.logo{text-align:center;margin-bottom:32px}
+.logo-mark{
+  width:64px;height:64px;border-radius:18px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;margin:0 auto 14px;
+  box-shadow:0 0 0 8px var(--blue-glow),var(--sh);
+}
+.logo h1{font-size:26px;font-weight:900;letter-spacing:-1px}
+.logo h1 b{color:var(--blue)}
+.logo p{font-size:12px;color:var(--t2);margin-top:5px;font-weight:600;letter-spacing:.5px}
+
+.auth-title{font-size:15px;font-weight:800;color:var(--t1);margin-bottom:22px;text-align:center}
+
+/* ═══════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════ */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:800;color:var(--t2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.8px}
+.fg input,.fg textarea,.fg select{
+  width:100%;background:var(--bg);
+  border:1.5px solid var(--bd2);
+  border-radius:var(--r-md);
+  padding:11px 14px;
+  color:var(--t1);font-family:var(--font);font-size:14px;
+  outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.fg input:focus,.fg textarea:focus,.fg select:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px var(--blue-glow);
+}
+.fg textarea{resize:vertical;min-height:90px;line-height:1.7}
+.fg select option{background:var(--s2)}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:none;border-radius:var(--r-md);
+  padding:11px 20px;
+  font-family:var(--font);font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.btn:disabled{opacity:.35;pointer-events:none;cursor:not-allowed}
+.btn:active{transform:scale(.97)!important}
+
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  color:#fff;
+  box-shadow:0 4px 16px var(--blue-glow);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(59,130,246,.4)}
+
+.btn-success{
+  background:linear-gradient(135deg,var(--green),var(--green-d));
+  color:#fff;box-shadow:0 4px 16px var(--green-glow);
+}
+.btn-success:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(34,197,94,.4)}
+
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 2px 12px var(--red-glow)}
+.btn-danger:hover{transform:translateY(-2px)}
+.btn-warning{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-weight:800}
+.btn-warning:hover{transform:translateY(-2px)}
+.btn-ghost{background:var(--s2);color:var(--t1);border:1.5px solid var(--bd2)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-wa{background:linear-gradient(135deg,#25D366,#1daa52);color:#fff;box-shadow:0 4px 16px rgba(37,211,102,.25)}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,211,102,.4)}
+
+.btn-full{width:100%;padding:13px}
+.btn-lg{padding:14px 28px;font-size:15px;border-radius:var(--r-lg)}
+.btn-sm{padding:6px 13px;font-size:12px;border-radius:var(--r-sm)}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:6px}
+
+.err-msg{color:var(--red);font-size:12px;margin-top:8px;text-align:center;min-height:20px;font-weight:600}
+.switch-link{text-align:center;margin-top:20px;font-size:13px;color:var(--t2)}
+.switch-link a{color:var(--blue);cursor:pointer;font-weight:800}
+.switch-link a:hover{text-decoration:underline}
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+.shell{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:256px;
+  background:var(--s1);
+  border-left:1px solid var(--bd);
+  position:fixed;top:0;right:0;bottom:0;
+  z-index:200;
+  display:flex;flex-direction:column;
+  transition:transform .3s ease;
+}
+.sb-head{
+  padding:20px 16px;
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+}
+.sb-ico{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;
+  box-shadow:0 0 0 5px var(--blue-glow);
+  flex-shrink:0;
+}
+.sb-head-title{font-size:19px;font-weight:900;letter-spacing:-1px}
+.sb-head-title b{color:var(--blue)}
+
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+.nav-section{
+  font-size:9px;font-weight:900;color:var(--t3);
+  letter-spacing:2px;text-transform:uppercase;
+  padding:12px 12px 5px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--r-sm);
+  cursor:pointer;font-size:13px;font-weight:700;
+  color:var(--t2);transition:all .15s;
+  margin-bottom:2px;user-select:none;position:relative;
+}
+.nav-item .nav-ic{font-size:15px;width:22px;text-align:center;flex-shrink:0}
+.nav-item:hover{background:var(--s2);color:var(--t1)}
+.nav-item.active{
+  background:linear-gradient(90deg,var(--blue-glow),transparent);
+  color:var(--blue);
+  border-right:2px solid var(--blue);
+}
+.nav-badge{
+  margin-right:auto;
+  background:var(--red);color:#fff;
+  font-size:10px;font-weight:900;
+  padding:1px 7px;border-radius:20px;
+  animation:pulse-badge 2s infinite;
+}
+@keyframes pulse-badge{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 4px rgba(239,68,68,0)}}
+
+.nav-divider{height:1px;background:var(--bd);margin:6px 8px}
+
+.sb-foot{
+  padding:12px 8px;
+  border-top:1px solid var(--bd);
+  flex-shrink:0;
+}
+.user-pill{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:var(--r-sm);
+  background:var(--s2);margin-bottom:8px;
+  cursor:pointer;transition:background .15s;
+}
+.user-pill:hover{background:var(--s3)}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;color:#fff;
+  flex-shrink:0;
+}
+.avatar.admin{background:linear-gradient(135deg,var(--orange),var(--red))}
+.user-name{font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-role{font-size:11px;color:var(--t2)}
+
+/* MAIN */
+.main{
+  margin-right:256px;
+  display:flex;flex-direction:column;
+  min-height:100vh;
+  flex:1;
+}
+
+/* TOPBAR */
+.topbar{
+  padding:14px 28px;
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(6,8,16,.85);
+  backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:100;
+  flex-shrink:0;
+}
+.tb-info h2{font-size:17px;font-weight:900;letter-spacing:-.5px}
+.tb-info p{font-size:11px;color:var(--t2);margin-top:2px}
+.tb-actions{display:flex;align-items:center;gap:8px}
+.live-badge{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(34,197,94,.08);
+  border:1px solid rgba(34,197,94,.2);
+  border-radius:20px;padding:5px 12px;
+  font-size:11px;font-weight:800;color:var(--green);
+}
+.live-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  animation:pulse-dot 1.5s infinite;
+}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)}}
+
+/* CONTENT */
+.content{padding:24px 28px;flex:1}
+
+/* HAMBURGER */
+.hamburger{
+  display:none;
+  background:var(--s2);border:1.5px solid var(--bd2);
+  border-radius:var(--r-sm);padding:8px 11px;
+  cursor:pointer;font-size:16px;color:var(--t1);
+  transition:all .15s;
+}
+.hamburger:hover{border-color:var(--blue);color:var(--blue)}
+.sb-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(3px);
+  z-index:199;
+}
+
+/* ═══════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════ */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}
+
+.stat-card{
+  background:var(--s1);
+  border:1px solid var(--bd);
+  border-radius:var(--r-lg);
+  padding:20px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s,transform .2s;
+}
+.stat-card:hover{transform:translateY(-2px);border-color:var(--bd2)}
+.stat-card::before{
+  content:'';position:absolute;
+  top:-20px;left:-20px;
+  width:80px;height:80px;border-radius:50%;
+  opacity:.07;
+}
+.stat-card.blue::before{background:var(--blue)}
+.stat-card.green::before{background:var(--green)}
+.stat-card.orange::before{background:var(--orange)}
+.stat-card.red::before{background:var(--red)}
+.stat-card.purple::before{background:var(--purple)}
+
+.stat-icon{font-size:20px;margin-bottom:10px}
+.stat-value{
+  font-size:28px;font-weight:900;
+  line-height:1;margin-bottom:4px;
+  font-family:var(--mono);
+}
+.stat-value.blue{color:var(--blue)}
+.stat-value.green{color:var(--green)}
+.stat-value.orange{color:var(--orange)}
+.stat-value.red{color:var(--red)}
+.stat-value.purple{color:var(--purple)}
+.stat-label{font-size:11px;color:var(--t2);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* ═══════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════ */
+.card{
+  background:var(--s1);
+  border:1px solid var(--bd);
+  border-radius:var(--r-lg);
+  margin-bottom:18px;
+  overflow:hidden;
+}
+.card-head{
+  padding:15px 20px;
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;flex-wrap:wrap;
+}
+.card-head h3{font-size:14px;font-weight:800;letter-spacing:-.3px}
+.card-body{padding:20px}
+
+/* ═══════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════ */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{
+  text-align:right;font-size:10px;font-weight:900;
+  color:var(--t3);text-transform:uppercase;letter-spacing:1px;
+  padding:10px 16px;
+  border-bottom:1px solid var(--bd);
+  white-space:nowrap;background:var(--s2);
+}
+td{
+  padding:12px 16px;font-size:13px;
+  border-bottom:1px solid rgba(30,45,69,.5);
+  vertical-align:middle;
+}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(59,130,246,.025)}
+.mono-text{font-family:var(--mono);font-size:13px;color:var(--green);letter-spacing:.5px}
+
+/* ═══════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════ */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:20px;
+  font-size:11px;font-weight:800;
+}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.badge-orange{background:rgba(245,158,11,.12);color:var(--orange);border:1px solid rgba(245,158,11,.2)}
+.badge-red{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.badge-purple{background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.2)}
+.badge-gray{background:var(--s3);color:var(--t2);border:1px solid var(--bd)}
+
+/* ═══════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════ */
+.progress-wrap{background:var(--s2);border-radius:100px;height:8px;overflow:hidden;margin:10px 0}
+.progress-bar{
+  height:8px;border-radius:100px;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.progress-bar::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  animation:shimmer 2s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+
+/* ═══════════════════════════════════════════
+   ALERTS
+═══════════════════════════════════════════ */
+.alert{
+  border-radius:var(--r-md);padding:13px 16px;
+  font-size:13px;line-height:1.7;margin-bottom:14px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-blue{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:#93c5fd}
+.alert-green{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);color:#86efac}
+.alert-orange{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:var(--orange)}
+.alert-red{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#fca5a5}
+
+/* ═══════════════════════════════════════════
+   TASK PAGE
+═══════════════════════════════════════════ */
+.task-center{max-width:560px;margin:0 auto}
+
+.phone-display{
+  background:linear-gradient(135deg,var(--s1),var(--s2));
+  border:1px solid var(--bd2);
+  border-radius:20px;
+  padding:38px 32px;
+  text-align:center;
+  margin:18px 0;
+  position:relative;overflow:hidden;
+}
+.phone-display::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 110%,var(--green-glow),transparent);
+}
+.phone-label{
+  font-size:10px;color:var(--t2);font-weight:900;
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:14px;
+}
+.phone-number{
+  font-family:var(--mono);
+  font-size:34px;font-weight:600;
+  letter-spacing:5px;color:var(--green);
+  text-shadow:0 0 40px var(--green-glow);
+  position:relative;z-index:1;
+}
+.phone-sub{font-size:12px;color:var(--t2);margin-top:10px;position:relative;z-index:1}
+
+.msg-display{
+  background:var(--s2);border:1px solid var(--bd);
+  border-radius:var(--r-md);
+  padding:16px 18px;font-size:14px;
+  line-height:1.9;color:var(--t2);
+  white-space:pre-wrap;word-break:break-word;
+}
+.task-actions{
+  display:flex;gap:10px;justify-content:center;
+  margin-top:18px;flex-wrap:wrap;
+}
+
+/* BLOCKED / EMPTY */
+.blocked-view{
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  min-height:60vh;text-align:center;gap:14px;padding:30px;
+}
+.blocked-icon{font-size:60px}
+.blocked-view h2{font-size:22px;font-weight:900}
+.blocked-view p{font-size:13px;color:var(--t2);max-width:340px;line-height:1.8}
+
+.empty-state{text-align:center;padding:48px 16px;color:var(--t2)}
+.empty-state .ei{font-size:40px;margin-bottom:10px}
+.empty-state p{font-size:13px;line-height:1.7}
+
+/* LOADING */
+.loading{
+  display:flex;align-items:center;justify-content:center;
+  padding:48px;color:var(--t2);gap:12px;font-size:13px;
+}
+.spinner{
+  width:18px;height:18px;
+  border:2.5px solid var(--bd2);
+  border-top-color:var(--blue);
+  border-radius:50%;
+  animation:spin .65s linear infinite;
+  flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══════════════════════════════════════════
+   EARN PAGE
+═══════════════════════════════════════════ */
+.earn-hero{
+  background:linear-gradient(135deg,rgba(34,197,94,.06),rgba(59,130,246,.04));
+  border:1px solid var(--bd);
+  border-radius:var(--r-xl);
+  padding:36px;text-align:center;
+  margin-bottom:20px;position:relative;overflow:hidden;
+}
+.earn-hero::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 50% 60% at 50% 100%,rgba(34,197,94,.08),transparent);
+}
+.earn-label{font-size:11px;color:var(--t2);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.earn-amount{
+  font-family:var(--mono);
+  font-size:52px;font-weight:600;color:var(--green);
+  line-height:1;position:relative;z-index:1;
+}
+.earn-unit{font-size:16px;color:var(--t2);margin-top:4px;position:relative;z-index:1}
+
+.formula-box{
+  background:rgba(59,130,246,.06);
+  border:1px solid rgba(59,130,246,.18);
+  border-radius:var(--r-md);
+  padding:13px 18px;font-size:13px;
+  color:var(--blue);text-align:center;
+  margin-bottom:20px;font-weight:700;
+}
+
+/* STEPS */
+.steps-list{display:flex;flex-direction:column;gap:12px}
+.step-item{
+  display:flex;gap:14px;
+  background:var(--s1);border:1px solid var(--bd);
+  border-radius:var(--r-md);padding:16px;
+  align-items:flex-start;
+  transition:border-color .2s;
+}
+.step-item:hover{border-color:var(--bd2)}
+.step-num{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;color:#fff;
+  flex-shrink:0;
+}
+.step-content h4{font-size:14px;font-weight:800;margin-bottom:4px}
+.step-content p{font-size:12px;color:var(--t2);line-height:1.7}
+
+/* ═══════════════════════════════════════════
+   SEARCH / FILTER
+═══════════════════════════════════════════ */
+.search-input{
+  background:var(--bg);border:1.5px solid var(--bd2);
+  border-radius:var(--r-sm);padding:8px 14px;
+  color:var(--t1);font-family:var(--font);font-size:13px;
+  outline:none;transition:border-color .2s;min-width:180px;
+}
+.search-input:focus{border-color:var(--blue)}
+.filter-select{
+  background:var(--s2);border:1.5px solid var(--bd2);
+  border-radius:var(--r-sm);padding:8px 12px;
+  color:var(--t1);font-family:var(--font);font-size:13px;
+  outline:none;cursor:pointer;transition:border-color .2s;
+}
+.filter-select:focus{border-color:var(--blue)}
+
+/* ═══════════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════════ */
+.pagination{
+  padding:13px 18px;
+  border-top:1px solid var(--bd);
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.pagination span{font-size:12px;color:var(--t2)}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+.modal{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.8);
+  backdrop-filter:blur(6px);
+  z-index:9000;display:none;
+  align-items:center;justify-content:center;
+  padding:16px;
+}
+.modal.open{display:flex}
+.modal-box{
+  background:var(--s1);
+  border:1px solid var(--bd2);
+  border-radius:var(--r-xl);
+  padding:28px;width:100%;
+  animation:fadeUp .22s ease;
+  max-height:92vh;overflow-y:auto;
+}
+.modal-sm{max-width:480px}
+.modal-lg{max-width:820px}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;
+}
+.modal-head h3{font-size:16px;font-weight:900}
+.modal-close{
+  background:var(--s2);border:1.5px solid var(--bd2);
+  border-radius:var(--r-sm);padding:5px 11px;
+  cursor:pointer;color:var(--t2);font-size:17px;
+  transition:all .15s;
+}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-foot{
+  display:flex;gap:8px;justify-content:flex-end;
+  margin-top:22px;flex-wrap:wrap;
+}
+
+/* ═══════════════════════════════════════════
+   CONFIRM DIALOG
+═══════════════════════════════════════════ */
+.confirm-dialog{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(5px);
+  z-index:9999;display:none;
+  align-items:center;justify-content:center;
+}
+.confirm-dialog.open{display:flex}
+.confirm-box{
+  background:var(--s1);border:1px solid var(--bd2);
+  border-radius:var(--r-xl);
+  padding:28px;max-width:380px;
+  width:calc(100% - 32px);
+  text-align:center;
+  animation:fadeUp .22s ease;
+}
+.confirm-box h3{font-size:17px;font-weight:900;margin-bottom:8px}
+.confirm-box p{font-size:13px;color:var(--t2);margin-bottom:24px;line-height:1.7}
+.confirm-actions{display:flex;gap:10px;justify-content:center}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast-container{
+  position:fixed;bottom:24px;left:24px;
+  z-index:99999;
+  display:flex;flex-direction:column;gap:8px;
+  pointer-events:none;
+}
+.toast{
+  background:var(--s2);
+  border:1px solid var(--bd2);
+  border-radius:var(--r-md);
+  padding:13px 17px;font-size:13px;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 10px 40px rgba(0,0,0,.55);
+  animation:toastIn .3s ease;
+  max-width:300px;pointer-events:auto;
+}
+.toast.ts{border-color:var(--green);color:var(--green)}
+.toast.te{border-color:var(--red);color:var(--red)}
+.toast.ti{border-color:var(--blue);color:var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+
+/* ═══════════════════════════════════════════
+   ADMIN SETTINGS EXTRAS
+═══════════════════════════════════════════ */
+.uid-banner{
+  background:rgba(245,158,11,.07);
+  border:1px solid rgba(245,158,11,.25);
+  border-radius:var(--r-md);
+  padding:12px 16px;font-size:12px;color:var(--orange);
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.uid-banner .uid-code{font-family:var(--mono);font-weight:600;font-size:12px}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:1100px){
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .sidebar{transform:translateX(100%)}
+  .sidebar.open{transform:none}
+  .sb-overlay.open{display:block}
+  .main{margin-right:0}
+  .content{padding:14px 16px}
+  .topbar{padding:12px 16px}
+  .hamburger{display:flex}
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .grid-4,.grid-3,.grid-2{grid-template-columns:1fr}
+  .auth-box{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+  LOGIN
+════════════════════════════════════════ -->
+<div id="pg-login">
+<div class="auth-page">
+<div class="auth-box">
+  <div class="logo">
+    <div class="logo-mark">⚡</div>
+    <h1>Star<b>ko</b></h1>
+    <p>منصة إدارة مهام واتساب</p>
+  </div>
+  <div class="fg"><label>البريد الإلكتروني</label><input type="email" id="l-em" placeholder="example@email.com" autocomplete="email"/></div>
+  <div class="fg"><label>كلمة المرور</label><input type="password" id="l-pw" placeholder="••••••••" autocomplete="current-password"/></div>
+  <div class="err-msg" id="l-err"></div>
+  <button class="btn btn-primary btn-full" id="l-btn" onclick="doLogin()">تسجيل الدخول</button>
+  <div class="switch-link">ما عندكش حساب؟ <a onclick="showPage('pg-reg')">إنشاء حساب جديد</a></div>
+</div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+  REGISTER
+════════════════════════════════════════ -->
+<div id="pg-reg" class="hide">
+<div class="auth-page">
+<div class="auth-box">
+  <div class="logo">
+    <div class="logo-mark">⚡</div>
+    <h1>Star<b>ko</b></h1>
+    <p>إنشاء حساب جديد</p>
+  </div>
+  <div class="fg"><label>الاسم الكامل</label><input type="text" id="r-nm" placeholder="اسمك بالعربي"/></div>
+  <div class="fg"><label>البريد الإلكتروني</label><input type="email" id="r-em" placeholder="example@email.com" autocomplete="email"/></div>
+  <div class="fg"><label>كلمة المرور</label><input type="password" id="r-pw" placeholder="6 أحرف على الأقل" autocomplete="new-password"/></div>
+  <div class="err-msg" id="r-err"></div>
+  <button class="btn btn-primary btn-full" id="r-btn" onclick="doReg()">إنشاء الحساب</button>
+  <div class="switch-link">عندك حساب؟ <a onclick="showPage('pg-login')">تسجيل الدخول</a></div>
+</div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+  APP
+════════════════════════════════════════ -->
+<div id="pg-app" class="hide">
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="sb-ico">⚡</div>
+    <span class="sb-head-title">Star<b>ko</b></span>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">عام</div>
+    <div class="nav-item active" id="ni-d" onclick="go('d')"><span class="nav-ic">🏠</span>لوحة التحكم</div>
+    <div class="nav-item" id="ni-t" onclick="go('t')"><span class="nav-ic">📱</span>ابدأ الشغل</div>
+    <div class="nav-item" id="ni-h" onclick="go('h')"><span class="nav-ic">📖</span>فهم الشغل</div>
+    <div class="nav-item" id="ni-e" onclick="go('e')"><span class="nav-ic">💰</span>أرباحي</div>
+    <div class="nav-item" id="ni-w" onclick="go('w')"><span class="nav-ic">💸</span>طلب سحب</div>
+    <div class="nav-divider"></div>
+    <div id="admin-nav" class="hide">
+      <div class="nav-section">إدارة</div>
+      <div class="nav-item" id="ni-ad" onclick="go('ad')"><span class="nav-ic">📊</span>إحصائيات</div>
+      <div class="nav-item" id="ni-an" onclick="go('an')"><span class="nav-ic">📞</span>الأرقام</div>
+      <div class="nav-item" id="ni-au" onclick="go('au')"><span class="nav-ic">👥</span>المستخدمين</div>
+      <div class="nav-item" id="ni-al" onclick="go('al')"><span class="nav-ic">📋</span>سجل العمليات</div>
+      <div class="nav-item" id="ni-aw" onclick="go('aw')"><span class="nav-ic">🏦</span>طلبات السحب<span class="nav-badge hide" id="wd-badge">0</span></div>
+      <div class="nav-item" id="ni-as" onclick="go('as')"><span class="nav-ic">⚙️</span>الإعدادات</div>
+    </div>
+  </nav>
+  <div class="sb-foot">
+    <div class="user-pill">
+      <div class="avatar" id="u-ava">؟</div>
+      <div><div class="user-name" id="u-name">...</div><div class="user-role" id="u-role">مستخدم</div></div>
+    </div>
+    <button class="btn btn-ghost btn-full btn-sm" onclick="doOut()">🚪 تسجيل الخروج</button>
+  </div>
+</aside>
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ────────────────────────────────────────
+  USER DASHBOARD
+──────────────────────────────────────── -->
+<div id="v-d">
+<div class="topbar">
+  <div class="tb-info"><h2>🏠 لوحة التحكم</h2><p>أهلاً بك في Starko</p></div>
+  <div class="tb-actions">
+    <div class="live-badge"><div class="live-dot"></div>مباشر</div>
+    <button class="hamburger" onclick="openSidebar()">☰</button>
+  </div>
+</div>
+<div class="content">
+  <div class="grid-4">
+    <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-value blue" id="d-as">0</div><div class="stat-label">أرقام خُصصت لي</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value green" id="d-dn">0</div><div class="stat-label">تم إرسالها</div></div>
+    <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-value orange" id="d-rm">0</div><div class="stat-label">متبقي</div></div>
+    <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value green" id="d-er">0</div><div class="stat-label">جنيه مكسوب</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>📈 نسبة الإنجاز</h3><span id="d-pc" style="font-size:14px;font-weight:900;color:var(--blue)">0%</span></div>
+    <div class="card-body">
+      <div class="progress-wrap"><div class="progress-bar" id="d-bar" style="width:0%"></div></div>
+      <div style="text-align:center;margin-top:22px">
+        <button class="btn btn-success btn-lg" onclick="go('t')">🚀 ابدأ الشغل الآن</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>🕒 آخر نشاطاتي</h3></div>
+    <div class="table-wrap" id="d-log"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ────────────────────────────────────────
+  TASK
+──────────────────────────────────────── -->
+<div id="v-t" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>📱 ابدأ الشغل</h2><p>رقم برقم — أرسل ثم اضغط تم</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content">
+<div class="task-center">
+  <div id="tk-loading" class="loading"><div class="spinner"></div>جاري تحميل رقمك...</div>
+  <div id="tk-banned" class="hide">
+    <div class="blocked-view"><div class="blocked-icon">🚫</div><h2 style="color:var(--red)">الحساب محظور</h2><p>تواصل مع الأدمن لرفع الحظر عن حسابك.</p></div>
+  </div>
+  <div id="tk-empty" class="hide">
+    <div class="blocked-view"><div class="blocked-icon">📭</div><h2 style="color:var(--t2)">لا توجد أرقام</h2><p>لا توجد أرقام متاحة حالياً. انتظر الأدمن يضيف أرقام جديدة.</p></div>
+  </div>
+  <div id="tk-main" class="hide">
+    <div class="alert alert-blue"><span class="alert-icon">💡</span><span>اضغط "فتح واتساب" ← أرسل الرسالة ← ارجع واضغط "تم الإرسال"</span></div>
+    <div class="phone-display">
+      <div class="phone-label">الرقم الحالي</div>
+      <div class="phone-number" id="tk-phone">...</div>
+      <div class="phone-sub" id="tk-sub">...</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>💬 الرسالة المطلوب إرسالها</h3></div>
+      <div class="card-body"><div class="msg-display" id="tk-msg">...</div></div>
+    </div>
+    <div class="task-actions">
+      <button class="btn btn-wa btn-lg" onclick="openWA()">📲 فتح واتساب</button>
+      <button class="btn btn-success btn-lg" id="tk-done" onclick="markDone()">✅ تم الإرسال</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ────────────────────────────────────────
+  HOW TO
+──────────────────────────────────────── -->
+<div id="v-h" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>📖 فهم الشغل</h2><p>تعليمات العمل خطوة بخطوة</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content" style="max-width:700px">
+  <div class="alert alert-green"><span class="alert-icon">🎯</span><strong>الهدف:</strong> إرسال رسالة واتساب للأرقام المخصصة لك. كل 100 رقم = <strong id="h-rate">20</strong> جنيه مصري.</div>
+  <div class="alert alert-orange"><span class="alert-icon">⚠️</span><strong>تنبيه:</strong> استخدم رقم واتساب غير شخصي لتجنب الحظر. لا ترسل رسائل عشوائية من رقمك الشخصي.</div>
+  <div class="formula-box">📐 الأرباح = (عدد الأرقام المرسلة ÷ 100) × <span id="h-rate2">20</span> جنيه</div>
+  <div class="steps-list">
+    <div class="step-item"><div class="step-num">1</div><div class="step-content"><h4>سجّل حسابك</h4><p>أنشئ حساب بالبريد الإلكتروني وكلمة مرور. حسابك يُفعّل فور التسجيل بدون انتظار.</p></div></div>
+    <div class="step-item"><div class="step-num">2</div><div class="step-content"><h4>روح "ابدأ الشغل"</h4><p>المنصة هتجيبلك رقم هاتف واحد تشتغل عليه. الرقم محجوز ليك لوحدك ومش هيظهر لأي حد تاني.</p></div></div>
+    <div class="step-item"><div class="step-num">3</div><div class="step-content"><h4>اضغط "فتح واتساب"</h4><p>هيفتح واتساب تلقائياً مع الرقم والرسالة جاهزة. اضغط إرسال.</p></div></div>
+    <div class="step-item"><div class="step-num">4</div><div class="step-content"><h4>اضغط "تم الإرسال"</h4><p>بعد الإرسال ارجع للمنصة واضغط "تم الإرسال". الرقم هيتسجل عندك ومش هيظهر لأي حد.</p></div></div>
+    <div class="step-item"><div class="step-num">5</div><div class="step-content"><h4>اكسب أرباحك</h4><p>الأرباح بتتحسب تلقائياً كل ما ترسل. لما توصل للحد الأدنى اطلب سحب الأرباح.</p></div></div>
+    <div class="step-item"><div class="step-num">6</div><div class="step-content"><h4>احتفظ بإثبات</h4><p>الأدمن قد يطلب screenshots كإثبات للإرسال. احتفظ بيها في حالة.</p></div></div>
+  </div>
+</div>
+</div>
+
+<!-- ────────────────────────────────────────
+  EARNINGS
+──────────────────────────────────────── -->
+<div id="v-e" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>💰 أرباحي</h2><p>رصيدك وأرباحك بالتفصيل</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content">
+  <div class="earn-hero">
+    <div class="earn-label">إجمالي ما كسبته</div>
+    <div class="earn-amount" id="e-total">0</div>
+    <div class="earn-unit">جنيه مصري</div>
+  </div>
+  <div class="formula-box">كل 100 رقم = <span id="e-rate">20</span> جنيه | أرسلت <strong id="e-done">0</strong> رقم حتى الآن</div>
+  <div class="grid-3">
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value green" id="e-avail">0</div><div class="stat-label">متاح للسحب (ج)</div></div>
+    <div class="stat-card blue"><div class="stat-icon">⏳</div><div class="stat-value blue" id="e-pend">0</div><div class="stat-label">في انتظار الموافقة (ج)</div></div>
+    <div class="stat-card purple"><div class="stat-icon">🏦</div><div class="stat-value purple" id="e-wdrawn">0</div><div class="stat-label">إجمالي المسحوب (ج)</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>📋 سجل سحباتي</h3></div>
+    <div class="table-wrap" id="e-wlist"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ────────────────────────────────────────
+  WITHDRAW
+──────────────────────────────────────── -->
+<div id="v-w" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>💸 طلب سحب</h2><p>اسحب أرباحك</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content" style="max-width:500px">
+  <div class="card">
+    <div class="card-head"><h3>💳 بيانات السحب</h3></div>
+    <div class="card-body">
+      <div class="alert alert-blue" id="w-balance"><span class="alert-icon">💳</span>الرصيد المتاح للسحب: 0 جنيه</div>
+      <div class="fg"><label>المبلغ (جنيه)</label><input type="number" id="w-amount" placeholder="20" min="1"/></div>
+      <div class="fg"><label>طريقة الاستلام</label>
+        <select id="w-method">
+          <option value="vodafone">فودافون كاش</option>
+          <option value="instapay">إنستاباي</option>
+          <option value="orange">أورنج كاش</option>
+          <option value="etisalat">اتصالات كاش</option>
+          <option value="bank">تحويل بنكي</option>
+        </select>
+      </div>
+      <div class="fg"><label>رقم المحفظة / الحساب</label><input type="text" id="w-account" placeholder="01xxxxxxxxx"/></div>
+      <div class="fg"><label>ملاحظات (اختياري)</label><textarea id="w-notes" placeholder="أي تفاصيل..."></textarea></div>
+      <button class="btn btn-primary btn-full" onclick="subWithdraw()">📤 إرسال الطلب</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ════════════════════════════════════════
+  ADMIN VIEWS
+════════════════════════════════════════ -->
+
+<!-- ADMIN DASHBOARD -->
+<div id="v-ad" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>📊 الإحصائيات</h2><p>نظرة شاملة على المنصة</p></div>
+  <div class="tb-actions"><div class="live-badge"><div class="live-dot"></div>لايف</div><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content">
+  <div class="grid-4">
+    <div class="stat-card blue"><div class="stat-icon">📞</div><div class="stat-value blue" id="aa-total">0</div><div class="stat-label">إجمالي الأرقام</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value green" id="aa-done">0</div><div class="stat-label">تم إرسالها</div></div>
+    <div class="stat-card orange"><div class="stat-icon">🔵</div><div class="stat-value orange" id="aa-avail">0</div><div class="stat-label">متاح</div></div>
+    <div class="stat-card purple"><div class="stat-icon">👥</div><div class="stat-value purple" id="aa-users">0</div><div class="stat-label">المستخدمين</div></div>
+  </div>
+  <div class="grid-3">
+    <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-value green" id="aa-earnings">0</div><div class="stat-label">إجمالي الأرباح (ج)</div></div>
+    <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-value orange" id="aa-pending">0</div><div class="stat-label">طلبات سحب معلقة</div></div>
+    <div class="stat-card red"><div class="stat-icon">🚫</div><div class="stat-value red" id="aa-banned">0</div><div class="stat-label">محظورين</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>🏆 أفضل المستخدمين أداءً</h3></div>
+    <div class="table-wrap" id="aa-top"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN NUMBERS -->
+<div id="v-an" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>📞 إدارة الأرقام</h2><p>إضافة وتتبع وإدارة الأرقام</p></div>
+  <div class="tb-actions">
+    <button class="btn btn-primary btn-sm" onclick="openAddNums()">➕ إضافة</button>
+    <button class="btn btn-ghost btn-sm" onclick="showExportModal()">⬇️ تصدير</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteByStatus()">🗑 حذف مجمّع</button>
+    <button class="hamburger" onclick="openSidebar()">☰</button>
+  </div>
+</div>
+<div class="content">
+  <div class="grid-4">
+    <div class="stat-card blue"><div class="stat-icon">📦</div><div class="stat-value blue" id="an-total">0</div><div class="stat-label">الإجمالي</div></div>
+    <div class="stat-card orange"><div class="stat-icon">🔵</div><div class="stat-value orange" id="an-avail">0</div><div class="stat-label">متاح</div></div>
+    <div class="stat-card purple"><div class="stat-icon">⚡</div><div class="stat-value purple" id="an-wip">0</div><div class="stat-label">قيد العمل</div></div>
+    <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value green" id="an-done">0</div><div class="stat-label">تم</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>قائمة الأرقام</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input class="search-input" id="ns-q" placeholder="🔍 ابحث عن رقم..." oninput="filterNums()"/>
+        <select class="filter-select" id="ns-f" onchange="filterNums()">
+          <option value="">كل الحالات</option>
+          <option value="available">متاح</option>
+          <option value="wip">قيد العمل</option>
+          <option value="done">تم</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap" id="an-table"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+    <div class="pagination">
+      <button class="btn btn-ghost btn-sm" onclick="numPage(-1)">◀ السابق</button>
+      <span id="n-pginfo">صفحة 1</span>
+      <button class="btn btn-ghost btn-sm" onclick="numPage(1)">التالي ▶</button>
+      <span style="margin-right:auto" id="n-count"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN USERS -->
+<div id="v-au" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>👥 إدارة المستخدمين</h2><p>مراقبة وإدارة الأعضاء</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content">
+  <div class="grid-3">
+    <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-value blue" id="au-total">0</div><div class="stat-label">الإجمالي</div></div>
+    <div class="stat-card green"><div class="stat-icon">🟢</div><div class="stat-value green" id="au-active">0</div><div class="stat-label">نشطين</div></div>
+    <div class="stat-card red"><div class="stat-icon">🔴</div><div class="stat-value red" id="au-banned">0</div><div class="stat-label">محظورين</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <h3>قائمة المستخدمين</h3>
+      <input class="search-input" id="us-q" placeholder="🔍 ابحث بالاسم أو البريد..." oninput="filterUsers()"/>
+    </div>
+    <div class="table-wrap" id="au-table"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN LOGS -->
+<div id="v-al" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>📋 سجل العمليات</h2><p>كل رقم اتعمل عليه بالتفصيل</p></div>
+  <div class="tb-actions">
+    <button class="btn btn-ghost btn-sm" onclick="exportLogs()">⬇️ CSV</button>
+    <button class="hamburger" onclick="openSidebar()">☰</button>
+  </div>
+</div>
+<div class="content">
+  <div class="card">
+    <div class="card-head">
+      <h3>سجل الإرسال الكامل</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input class="search-input" id="ls-q" placeholder="🔍 ابحث..." oninput="filterLogs()"/>
+        <select class="filter-select" id="ls-u" onchange="filterLogs()"><option value="">كل المستخدمين</option></select>
+      </div>
+    </div>
+    <div class="table-wrap" id="al-table"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+    <div class="pagination">
+      <button class="btn btn-ghost btn-sm" onclick="logPage(-1)">◀ السابق</button>
+      <span id="l-pginfo">صفحة 1</span>
+      <button class="btn btn-ghost btn-sm" onclick="logPage(1)">التالي ▶</button>
+      <span style="margin-right:auto" id="l-count"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN WITHDRAWALS -->
+<div id="v-aw" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>🏦 طلبات السحب</h2><p>مراجعة وإدارة الطلبات</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content">
+  <div class="card">
+    <div class="card-head">
+      <h3>قائمة الطلبات</h3>
+      <select class="filter-select" id="ws-f" onchange="filterWithdrawals()">
+        <option value="">كل الطلبات</option>
+        <option value="pending">معلقة</option>
+        <option value="approved">موافق</option>
+        <option value="rejected">مرفوضة</option>
+      </select>
+    </div>
+    <div class="table-wrap" id="aw-table"><div class="loading"><div class="spinner"></div>جاري التحميل...</div></div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN SETTINGS -->
+<div id="v-as" class="hide">
+<div class="topbar">
+  <div class="tb-info"><h2>⚙️ الإعدادات</h2><p>تحكم كامل في المنصة</p></div>
+  <div class="tb-actions"><button class="hamburger" onclick="openSidebar()">☰</button></div>
+</div>
+<div class="content" style="max-width:640px">
+  <div class="uid-banner">⚠️ UID الخاص بك (انسخه وحطه في الكود كأدمن):
+    <strong class="uid-code" id="u-uid">...</strong>
+    <button class="btn btn-warning btn-xs" onclick="copyUID()">📋 نسخ</button>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>💬 رسالة واتساب</h3></div>
+    <div class="card-body">
+      <div class="fg"><label>الرسالة التي يرسلها المستخدمون</label><textarea id="s-msg" rows="5" placeholder="اكتب الرسالة..."></textarea></div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الرسالة</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>💰 إعدادات الأرباح</h3></div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="fg"><label>أرباح كل 100 رقم (جنيه)</label><input type="number" id="s-rate" placeholder="20" min="1"/></div>
+        <div class="fg"><label>الحد الأدنى للسحب (جنيه)</label><input type="number" id="s-minwd" placeholder="20" min="1"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>🗑 إدارة البيانات</h3></div>
+    <div class="card-body">
+      <div class="alert alert-red"><span class="alert-icon">⚠️</span>هذه العمليات لا يمكن التراجع عنها. كن حذراً جداً.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px">
+        <button class="btn btn-warning btn-sm" onclick="resetNumbers()">🔄 إعادة تعيين الأرقام المنتهية</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAllNumbers()">🗑 حذف كل الأرقام</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</main>
+</div>
+</div><!-- /pg-app -->
+
+<!-- ════════════════════════════════════════
+  MODAL: ADD NUMBERS
+════════════════════════════════════════ -->
+<div class="modal" id="mo-addnums">
+<div class="modal-box modal-sm">
+  <div class="modal-head"><h3>➕ إضافة أرقام هواتف</h3><button class="modal-close" onclick="closeModal('mo-addnums')">✕</button></div>
+  <div class="alert alert-blue"><span class="alert-icon">💡</span>ضع كل رقم في سطر منفصل أو مفصولة بفاصلة أو مسافة.</div>
+  <div class="fg"><label>الأرقام</label><textarea id="bulk-txt" rows="10" placeholder="01012345678&#10;01123456789&#10;..."></textarea></div>
+  <div id="bulk-preview" style="font-size:12px;color:var(--green);margin-top:-8px;margin-bottom:12px;font-weight:700"></div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal('mo-addnums')">إلغاء</button>
+    <button class="btn btn-primary" onclick="addNumbers()">إضافة الأرقام</button>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: EXPORT -->
+<div class="modal" id="mo-export">
+<div class="modal-box modal-sm">
+  <div class="modal-head"><h3>⬇️ تصدير الأرقام</h3><button class="modal-close" onclick="closeModal('mo-export')">✕</button></div>
+  <p style="font-size:13px;color:var(--t2);margin-bottom:18px;line-height:1.8">اختار اللي عايز تصدره:</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <button class="btn btn-ghost" onclick="exportNumbers('done')">📋 الأرقام اللي اتعملت (done) — CSV</button>
+    <button class="btn btn-ghost" onclick="exportNumbers('available')">📋 الأرقام المتاحة (available) — CSV</button>
+    <button class="btn btn-ghost" onclick="exportNumbers('wip')">📋 الأرقام قيد العمل (wip) — CSV</button>
+    <button class="btn btn-primary" onclick="exportNumbers('')">📋 تصدير الكل — CSV</button>
+  </div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('mo-export')">إغلاق</button></div>
+</div>
+</div>
+
+<!-- MODAL: USER DETAIL -->
+<div class="modal" id="mo-user">
+<div class="modal-box modal-lg">
+  <div class="modal-head"><h3>👤 تفاصيل المستخدم</h3><button class="modal-close" onclick="closeModal('mo-user')">✕</button></div>
+  <div id="mo-user-body"></div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('mo-user')">إغلاق</button></div>
+</div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-dialog" id="confirm-dialog">
+<div class="confirm-box">
+  <h3 id="cfm-title">تأكيد</h3>
+  <p id="cfm-msg">هل أنت متأكد؟</p>
+  <div class="confirm-actions">
+    <button class="btn btn-ghost" onclick="cfmResolve(false)">إلغاء</button>
+    <button class="btn btn-danger" id="cfm-ok" onclick="cfmResolve(true)">تأكيد</button>
+  </div>
+</div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ════════════════════════════════════════
+  JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+// ══════════════════════════════════════════
+// FIREBASE INIT
+// ══════════════════════════════════════════
+firebase.initializeApp({
+  apiKey:"AIzaSyDtyoR3uh3Cb9jPy2nAvw2_4Ine6KVeeaw",
+  authDomain:"adminscriptstarko.firebaseapp.com",
+  databaseURL:"https://adminscriptstarko-default-rtdb.firebaseio.com",
+  projectId:"adminscriptstarko",
+  storageBucket:"adminscriptstarko.appspot.com",
+  messagingSenderId:"310036534754",
+  appId:"1:310036534754:android:ba27e270c322f0164e15bb"
+});
+const auth = firebase.auth();
+const db   = firebase.firestore();
+
+// ══════════════════════════════════════════
+// ⬇️ ضع UID بتاعك هنا بعد أول تسجيل دخول
+// روح الإعدادات ← انسخ UID ← حطه هنا
+// ══════════════════════════════════════════
+const ADMIN_UID = "ZMqIHQR1gcN1jV2AhvNsQyHIHQe2";
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let CU = null, UD = null, isAdm = false;
+let SETT = { message:"مرحباً، شوف الإعلان ده وشاركه 🙏", rate:20, minWD:20 };
+
+// task
+let tkPhone = null, tkId = null;
+
+// admin data
+let allNums=[], allUsers=[], allLogs=[], allWDs=[];
+let filtNums=[], filtLogs=[], filtWDs=[];
+let numPg=1, logPg=1;
+const PAGE_SIZE = 50;
+let uMap = {};       // uid → name
+let cfmCallback = null;
+let curView = 'd';
+
+// ══════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════
+const ge  = id => document.getElementById(id);
+const gv  = id => (ge(id)||{}).value || '';
+const st  = (id,txt) => { const e=ge(id); if(e) e.textContent=txt; };
+const dis = (id,d)   => { const e=ge(id); if(e) e.disabled=d; };
+const show = id => { const e=ge(id); if(e) e.classList.remove('hide'); };
+const hide = id => { const e=ge(id); if(e) e.classList.add('hide'); };
+
+function chunk(arr, sz){
+  const r=[];
+  for(let i=0;i<arr.length;i+=sz) r.push(arr.slice(i,i+sz));
+  return r;
+}
+
+function downloadCSV(csv, name){
+  const b = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8'});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href=u; a.download=name; a.click();
+  URL.revokeObjectURL(u);
+}
+
+function fmtDate(ts){
+  if(!ts) return '-';
+  return new Date(ts.toDate()).toLocaleDateString('ar-EG');
+}
+function fmtDateTime(ts){
+  if(!ts) return '-';
+  return new Date(ts.toDate()).toLocaleString('ar-EG');
+}
+
+function authError(code){
+  return ({
+    'auth/email-already-in-use':'البريد مستخدم بالفعل',
+    'auth/invalid-email':'بريد إلكتروني غير صحيح',
+    'auth/wrong-password':'كلمة المرور خاطئة',
+    'auth/user-not-found':'المستخدم غير موجود',
+    'auth/weak-password':'كلمة المرور ضعيفة جداً',
+    'auth/too-many-requests':'كثير من المحاولات، انتظر قليلاً',
+    'auth/invalid-credential':'البريد أو كلمة المرور غلط',
+    'auth/network-request-failed':'مشكلة في الاتصال بالإنترنت',
+    'auth/operation-not-allowed':'هذه الطريقة غير مفعّلة في Firebase'
+  })[code] || 'حدث خطأ: '+code;
+}
+
+// ══════════════════════════════════════════
+// PAGES (auth)
+// ══════════════════════════════════════════
+function showPage(id){
+  ['pg-login','pg-reg','pg-app'].forEach(p => {
+    if(p===id) show(p); else hide(p);
+  });
+}
+
+// ══════════════════════════════════════════
+// SIDEBAR (mobile)
+// ══════════════════════════════════════════
+function openSidebar(){
+  ge('sidebar').classList.add('open');
+  ge('sb-overlay').classList.add('open');
+}
+function closeSidebar(){
+  ge('sidebar').classList.remove('open');
+  ge('sb-overlay').classList.remove('open');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg, type='i'){
+  const icons = {s:'✅',e:'❌',i:'💡'};
+  const t = document.createElement('div');
+  t.className = 'toast t'+type;
+  t.innerHTML = `<span>${icons[type]||'💡'}</span><span>${msg}</span>`;
+  ge('toast-container').appendChild(t);
+  setTimeout(()=>t.remove(), 3600);
+}
+
+// ══════════════════════════════════════════
+// CONFIRM
+// ══════════════════════════════════════════
+function cfm(title, msg, btnClass, btnText){
+  return new Promise(res => {
+    st('cfm-title', title);
+    st('cfm-msg', msg);
+    const ok = ge('cfm-ok');
+    ok.textContent = btnText || 'تأكيد';
+    ok.className = 'btn ' + (btnClass||'btn-danger');
+    cfmCallback = v => {
+      ge('confirm-dialog').classList.remove('open');
+      res(v);
+    };
+    ge('confirm-dialog').classList.add('open');
+  });
+}
+function cfmResolve(v){ if(cfmCallback) cfmCallback(v); }
+
+// ══════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════
+function openModal(id){ ge(id).classList.add('open'); }
+function closeModal(id){ ge(id).classList.remove('open'); }
+// Close on backdrop click
+document.querySelectorAll('.modal').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+// AUTH LISTENER
+// ══════════════════════════════════════════
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(() => {
+  auth.onAuthStateChanged(async u => {
+    if(u){
+      CU = u;
+      await initUser();
+      showPage('pg-app');
+      go('d');
+    } else {
+      CU=null; UD=null; isAdm=false;
+      showPage('pg-login');
+    }
+  });
+});
+
+async function initUser(){
+  const ref  = db.collection('users').doc(CU.uid);
+  const snap = await ref.get();
+  if(!snap.exists){
+    UD = {
+      name: CU.displayName || CU.email.split('@')[0],
+      email: CU.email, uid: CU.uid,
+      doneNumbers:0, assignedTotal:0,
+      earnings:0, availableBalance:0, pendingBalance:0, withdrawnTotal:0,
+      banned:false,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    await ref.set(UD);
+  } else {
+    UD = snap.data();
+  }
+
+  // ✅ الأدمن يتحدد فقط من ADMIN_UID — مش أي حساب جديد
+  isAdm = (CU.uid === ADMIN_UID);
+
+  const nm = UD.name || CU.email;
+  st('u-name', nm);
+  ge('u-ava').textContent = nm.charAt(0).toUpperCase();
+
+  if(isAdm){
+    ge('u-ava').classList.add('admin');
+    st('u-role', 'أدمن 👑');
+    show('admin-nav');
+  } else {
+    st('u-role', 'مستخدم');
+  }
+
+  const ss = await db.collection('settings').doc('main').get();
+  if(ss.exists) Object.assign(SETT, ss.data());
+  updateHowToRate();
+}
+
+function updateHowToRate(){
+  ['h-rate','h-rate2','e-rate'].forEach(id => st(id, SETT.rate||20));
+}
+
+// ══════════════════════════════════════════
+// AUTH ACTIONS
+// ══════════════════════════════════════════
+async function doLogin(){
+  const em=gv('l-em'), pw=gv('l-pw');
+  if(!em||!pw){ ge('l-err').textContent='يرجى ملء جميع الحقول'; return; }
+  ge('l-err').textContent='';
+  dis('l-btn',true);
+  try{
+    await auth.signInWithEmailAndPassword(em,pw);
+    toast('مرحباً بعودتك ✅','s');
+  } catch(e){
+    ge('l-err').textContent = authError(e.code);
+    dis('l-btn',false);
+  }
+}
+
+async function doReg(){
+  const nm=gv('r-nm'), em=gv('r-em'), pw=gv('r-pw');
+  if(!nm||!em||!pw){ ge('r-err').textContent='يرجى ملء جميع الحقول'; return; }
+  if(pw.length<6){ ge('r-err').textContent='كلمة المرور 6 أحرف على الأقل'; return; }
+  ge('r-err').textContent='';
+  dis('r-btn',true);
+  try{
+    const c = await auth.createUserWithEmailAndPassword(em,pw);
+    await c.user.updateProfile({displayName:nm});
+    toast('تم إنشاء الحساب ✅','s');
+  } catch(e){
+    ge('r-err').textContent = authError(e.code);
+    dis('r-btn',false);
+  }
+}
+
+async function doOut(){
+  const ok = await cfm('تسجيل الخروج','هل تريد تسجيل الخروج؟','btn-ghost','خروج');
+  if(!ok) return;
+  await auth.signOut();
+  toast('تم تسجيل الخروج','i');
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+const VIEW_LOADERS = {
+  d:loadDash, t:loadTask, h:null, e:loadEarn, w:loadWD,
+  ad:loadADash, an:loadANums, au:loadAUsers, al:loadALogs, aw:loadAWDs, as:loadASettings
+};
+
+function go(v){
+  // Block non-admins from admin views
+  if(!isAdm && ['ad','an','au','al','aw','as'].includes(v)) return;
+  closeSidebar();
+  document.querySelectorAll('[id^="v-"]').forEach(el => {
+    el.classList[el.id==='v-'+v?'remove':'add']('hide');
+  });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const ni = ge('ni-'+v); if(ni) ni.classList.add('active');
+  curView = v;
+  if(VIEW_LOADERS[v]) VIEW_LOADERS[v]();
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+async function saveSettings(){
+  const msg   = gv('s-msg')   || SETT.message;
+  const rate  = parseFloat(gv('s-rate'))  || 20;
+  const minWD = parseFloat(gv('s-minwd')) || 20;
+  SETT = {message:msg, rate, minWD};
+  await db.collection('settings').doc('main').set(SETT, {merge:true});
+  updateHowToRate();
+  toast('✅ تم حفظ الإعدادات','s');
+}
+
+async function loadASettings(){
+  if(!CU) return;
+  st('u-uid', CU.uid);
+  const ss = await db.collection('settings').doc('main').get();
+  if(ss.exists) Object.assign(SETT, ss.data());
+  ge('s-msg').value   = SETT.message||'';
+  ge('s-rate').value  = SETT.rate||20;
+  ge('s-minwd').value = SETT.minWD||20;
+}
+
+function copyUID(){
+  if(!CU) return;
+  navigator.clipboard.writeText(CU.uid)
+    .then(() => toast('✅ تم نسخ UID: '+CU.uid,'s'));
+}
+
+// ══════════════════════════════════════════
+// USER DASHBOARD
+// ══════════════════════════════════════════
+async function loadDash(){
+  const snap = await db.collection('users').doc(CU.uid).get();
+  UD = snap.data();
+  const dn = UD.doneNumbers||0;
+  const as = UD.assignedTotal||0;
+  const rm = Math.max(0, as-dn);
+  const er = UD.earnings||0;
+  const pct = as>0 ? Math.min(100, Math.round(dn/as*100)) : 0;
+  st('d-as', as); st('d-dn', dn); st('d-rm', rm);
+  st('d-er', er.toFixed(1));
+  st('d-pc', pct+'%');
+  ge('d-bar').style.width = pct+'%';
+
+  const el = ge('d-log');
+  const ls = await db.collection('logs')
+    .where('userId','==',CU.uid)
+    .orderBy('createdAt','desc')
+    .limit(15).get();
+
+  if(ls.empty){
+    el.innerHTML='<div class="empty-state"><div class="ei">📭</div><p>لا يوجد نشاط بعد.<br>ابدأ الشغل لتظهر هنا نشاطاتك.</p></div>';
+    return;
+  }
+  let h='<table><thead><tr><th>الرقم</th><th>الوقت</th></tr></thead><tbody>';
+  ls.forEach(d=>{
+    const l=d.data();
+    h+=`<tr><td class="mono-text">${l.phone||'-'}</td><td style="color:var(--t2)">${fmtDateTime(l.createdAt)}</td></tr>`;
+  });
+  el.innerHTML = h+'</tbody></table>';
+}
+
+// ══════════════════════════════════════════
+// TASK — رقم برقم (مش 50 مرة)
+// ══════════════════════════════════════════
+async function loadTask(){
+  tkPhone=null; tkId=null;
+
+  // إخفاء كل الحالات
+  ge('tk-loading').style.display='flex';
+  hide('tk-banned'); hide('tk-empty'); hide('tk-main');
+  dis('tk-done',false);
+
+  // جيب بيانات المستخدم
+  const us = await db.collection('users').doc(CU.uid).get();
+  UD = us.data();
+
+  // تحقق من الحظر
+  if(UD.banned){
+    ge('tk-loading').style.display='none';
+    show('tk-banned');
+    return;
+  }
+
+  // جيب الإعدادات
+  const ss = await db.collection('settings').doc('main').get();
+  if(ss.exists) Object.assign(SETT, ss.data());
+  ge('tk-msg').textContent = SETT.message;
+
+  try{
+    // Transaction — يجيب رقم واحد فقط ويحجزه فوراً
+    const result = await db.runTransaction(async tx => {
+      const q = await db.collection('numbers')
+        .where('status','==','available')
+        .limit(1).get();
+      if(q.empty) return null;
+      const doc = q.docs[0];
+      tx.update(doc.ref, {
+        status:'wip',
+        assignedTo: CU.uid,
+        assignedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      return {id:doc.id, ...doc.data()};
+    });
+
+    ge('tk-loading').style.display='none';
+
+    if(!result){
+      show('tk-empty');
+      return;
+    }
+
+    tkPhone = result;
+    tkId    = result.id;
+
+    // assignedTotal يزيد هنا مرة واحدة فقط عند جلب رقم جديد
+    await db.collection('users').doc(CU.uid).update({
+      assignedTotal: firebase.firestore.FieldValue.increment(1)
+    });
+    UD.assignedTotal = (UD.assignedTotal||0)+1;
+
+    ge('tk-phone').textContent = result.phone;
+    ge('tk-sub').textContent   = 'أرسلت '+(UD.doneNumbers||0)+' رقم حتى الآن';
+    show('tk-main');
+
+  } catch(e){
+    ge('tk-loading').style.display='none';
+    show('tk-empty');
+    toast('خطأ في جلب الرقم','e');
+  }
+}
+
+function openWA(){
+  if(!tkPhone) return;
+  const p = tkPhone.phone.replace(/[^0-9+]/g,'');
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(SETT.message),'_blank');
+}
+
+// ✅ markDone — يحسب الأرباح صح + يجيب رقم جديد تلقائي
+async function markDone(){
+  if(!tkPhone||!tkId) return;
+  dis('tk-done',true);
+  try{
+  const newDn  = (UD.doneNumbers||0)+1;
+    // الأرباح = كل رقم بيساوي جزء من السعر
+    const ratePerNum = (SETT.rate||20) / 100;
+    const newEr  = newDn * ratePerNum;
+    // الفرق اللي يضاف للرصيد في هذه العملية فقط
+    const diff   = ratePerNum;
+
+    const batch = db.batch();
+
+    // الرقم → done
+    batch.update(db.collection('numbers').doc(tkId), {
+      status:'done',
+      doneBy: CU.uid,
+      doneAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // سجل العملية
+    batch.set(db.collection('logs').doc(), {
+      userId:   CU.uid,
+      userName: UD.name || CU.email,
+      phone:    tkPhone.phone,
+      numberId: tkId,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    // بيانات المستخدم
+    batch.update(db.collection('users').doc(CU.uid), {
+      doneNumbers:       firebase.firestore.FieldValue.increment(1),
+      earnings:          newEr,
+      availableBalance:  firebase.firestore.FieldValue.increment(diff)
+    });
+
+    await batch.commit();
+
+    UD.doneNumbers = newDn;
+    UD.earnings    = newEr;
+    UD.availableBalance = (UD.availableBalance||0)+diff;
+
+    toast('✅ تم! جاري تحميل الرقم الجديد...','s');
+    loadTask();                          // ← رقم جديد تلقائي
+
+  } catch(e){
+    toast('خطأ: '+e.message,'e');
+    dis('tk-done',false);
+  }
+}
+
+// ══════════════════════════════════════════
+// EARNINGS
+// ══════════════════════════════════════════
+async function loadEarn(){
+  const snap = await db.collection('users').doc(CU.uid).get();
+  UD = snap.data();
+
+  const ss = await db.collection('settings').doc('main').get();
+  if(ss.exists) Object.assign(SETT, ss.data());
+
+  st('e-total',   (UD.earnings||0).toFixed(1));
+  st('e-done',    UD.doneNumbers||0);
+  st('e-avail',   (UD.availableBalance||0).toFixed(1));
+  st('e-pend',    (UD.pendingBalance||0).toFixed(1));
+  st('e-wdrawn',  (UD.withdrawnTotal||0).toFixed(1));
+  st('e-rate',    SETT.rate||20);
+
+  const ws = await db.collection('withdrawals')
+    .where('userId','==',CU.uid)
+    .orderBy('createdAt','desc').get();
+
+  if(ws.empty){
+    ge('e-wlist').innerHTML='<div class="empty-state"><div class="ei">📭</div><p>لا يوجد سحبات حتى الآن.</p></div>';
+    return;
+  }
+  const sm = {
+    pending: '<span class="badge badge-orange">⏳ انتظار</span>',
+    approved:'<span class="badge badge-green">✅ موافق</span>',
+    rejected:'<span class="badge badge-red">❌ مرفوض</span>'
+  };
+  let h='<table><thead><tr><th>المبلغ</th><th>الطريقة</th><th>الحساب</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>';
+  ws.forEach(d=>{
+    const w=d.data();
+    h+=`<tr>
+      <td><strong>${w.amount}</strong> ج</td>
+      <td>${w.method}</td>
+      <td class="mono-text">${w.account}</td>
+      <td>${sm[w.status]||w.status}</td>
+      <td style="color:var(--t2)">${fmtDate(w.createdAt)}</td>
+    </tr>`;
+  });
+  ge('e-wlist').innerHTML = h+'</tbody></table>';
+}
+
+// ══════════════════════════════════════════
+// WITHDRAW
+// ══════════════════════════════════════════
+async function loadWD(){
+  const snap = await db.collection('users').doc(CU.uid).get();
+  UD = snap.data();
+  const ss = await db.collection('settings').doc('main').get();
+  if(ss.exists) Object.assign(SETT, ss.data());
+  ge('w-balance').innerHTML = `<span class="alert-icon">💳</span>الرصيد المتاح للسحب: <strong>${(UD.availableBalance||0).toFixed(1)}</strong> جنيه`;
+}
+
+async function subWithdraw(){
+  const amt = parseFloat(gv('w-amount'));
+  const mt  = gv('w-method');
+  const ac  = gv('w-account').trim();
+  const nt  = gv('w-notes').trim();
+
+  if(!amt || amt<(SETT.minWD||20)){
+    toast('الحد الأدنى للسحب '+(SETT.minWD||20)+' جنيه','e'); return;
+  }
+  if(!ac){ toast('يرجى إدخال رقم المحفظة أو الحساب','e'); return; }
+
+  // إعادة جلب الرصيد من قاعدة البيانات للتأكد
+  const fresh = await db.collection('users').doc(CU.uid).get();
+  UD = fresh.data();
+  if((UD.availableBalance||0) < amt){
+    toast('الرصيد غير كافٍ','e'); return;
+  }
+
+  const ok = await cfm('تأكيد طلب السحب', `سحب ${amt} جنيه عبر ${mt}؟`, 'btn-primary', '✅ تأكيد السحب');
+  if(!ok) return;
+
+  try{
+    await db.runTransaction(async tx => {
+      const uRef = db.collection('users').doc(CU.uid);
+      const uSn  = await tx.get(uRef);
+      const ud   = uSn.data();
+      if((ud.availableBalance||0) < amt) throw new Error('الرصيد غير كافٍ');
+
+      tx.set(db.collection('withdrawals').doc(), {
+        userId:   CU.uid,
+        userName: UD.name||CU.email,
+        amount: amt, method:mt, account:ac, notes:nt,
+        status: 'pending',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      tx.update(uRef, {
+        availableBalance: firebase.firestore.FieldValue.increment(-amt),
+        pendingBalance:   firebase.firestore.FieldValue.increment(amt)
+      });
+    });
+
+    toast('✅ تم إرسال طلب السحب بنجاح','s');
+    ge('w-amount').value=''; ge('w-account').value=''; ge('w-notes').value='';
+    loadWD();
+  } catch(e){
+    toast('خطأ: '+e.message,'e');
+  }
+}
+
+// ══════════════════════════════════════════
+// ADMIN DASHBOARD
+// ══════════════════════════════════════════
+async function loadADash(){
+  if(!isAdm) return;
+  const [ns,us,ws] = await Promise.all([
+    db.collection('numbers').get(),
+    db.collection('users').get(),
+    db.collection('withdrawals').where('status','==','pending').get()
+  ]);
+
+  let tn=0,dn=0,an=0;
+  ns.forEach(d=>{ tn++; const s=d.data().status; if(s==='done')dn++; if(s==='available')an++; });
+  let tu=0,te=0,tb=0;
+  us.forEach(d=>{ tu++; te+=d.data().earnings||0; if(d.data().banned)tb++; });
+
+  st('aa-total',tn); st('aa-done',dn); st('aa-avail',an);
+  st('aa-users',tu); st('aa-earnings',te.toFixed(1));
+  st('aa-pending',ws.size); st('aa-banned',tb);
+
+  updateWDBadge(ws.size);
+
+  // Top users
+  const top=[];
+  us.forEach(d => top.push({id:d.id,...d.data()}));
+  top.sort((a,b)=>(b.doneNumbers||0)-(a.doneNumbers||0));
+
+  if(!top.length){
+    ge('aa-top').innerHTML='<div class="empty-state"><div class="ei">👻</div><p>لا يوجد مستخدمين</p></div>';
+    return;
+  }
+  let h='<table><thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>أرقام تم</th><th>الأرباح (ج)</th></tr></thead><tbody>';
+  top.slice(0,20).forEach((u,i)=>{
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    h+=`<tr>
+      <td>${medal}</td>
+      <td style="font-weight:700">${u.name||'-'}</td>
+      <td style="color:var(--t2);font-size:12px">${u.email||'-'}</td>
+      <td><strong>${u.doneNumbers||0}</strong></td>
+      <td style="color:var(--green)">${(u.earnings||0).toFixed(1)}</td>
+    </tr>`;
+  });
+  ge('aa-top').innerHTML = h+'</tbody></table>';
+}
+
+function updateWDBadge(count){
+  const b = ge('wd-badge');
+  if(count>0){ b.textContent=count; show('wd-badge'); }
+  else { hide('wd-badge'); }
+}
+
+// ══════════════════════════════════════════
+// ADMIN NUMBERS
+// ══════════════════════════════════════════
+async function loadANums(){
+  if(!isAdm) return;
+  ge('an-table').innerHTML='<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  const snap = await db.collection('numbers').orderBy('createdAt','desc').get();
+  allNums=[];
+  snap.forEach(d => allNums.push({id:d.id,...d.data()}));
+
+  let t=0,a=0,w=0,d=0;
+  allNums.forEach(n=>{
+    t++;
+    if(n.status==='available')a++;
+    else if(n.status==='wip')w++;
+    else if(n.status==='done')d++;
+  });
+  st('an-total',t); st('an-avail',a); st('an-wip',w); st('an-done',d);
+
+  filtNums=[...allNums]; numPg=1; renderNums();
+}
+
+function filterNums(){
+  const q = gv('ns-q').toLowerCase();
+  const f = gv('ns-f');
+  filtNums = allNums.filter(n =>
+    (!q || n.phone.includes(q)) &&
+    (!f || n.status===f)
+  );
+  numPg=1; renderNums();
+}
+
+function numPage(d){
+  const mp = Math.ceil(filtNums.length/PAGE_SIZE)||1;
+  numPg = Math.max(1, Math.min(mp, numPg+d));
+  renderNums();
+}
+
+function renderNums(){
+  const start = (numPg-1)*PAGE_SIZE;
+  const page  = filtNums.slice(start, start+PAGE_SIZE);
+  const mp    = Math.ceil(filtNums.length/PAGE_SIZE)||1;
+  st('n-pginfo','صفحة '+numPg+' من '+mp);
+  st('n-count', filtNums.length+' رقم');
+
+  if(!page.length){
+    ge('an-table').innerHTML='<div class="empty-state"><div class="ei">🔍</div><p>لا توجد نتائج</p></div>';
+    return;
+  }
+
+  const sc = {available:'badge-blue',wip:'badge-purple',done:'badge-green'};
+  const sl = {available:'متاح',wip:'قيد العمل',done:'تم'};
+
+  let h='<table><thead><tr><th>الرقم</th><th>الحالة</th><th>الموظف</th><th>تاريخ الإضافة</th><th>إجراء</th></tr></thead><tbody>';
+  page.forEach(n=>{
+    const who = n.doneBy
+      ? (uMap[n.doneBy]||n.doneBy.slice(0,8)+'...')
+      : n.assignedTo
+        ? (uMap[n.assignedTo]||n.assignedTo.slice(0,8)+'...')
+        : '-';
+    const actions = `<button class="btn btn-danger btn-xs" onclick="deleteNumber('${n.id}','${n.status}')">🗑</button>`;
+    h+=`<tr>
+      <td class="mono-text">${n.phone}</td>
+      <td><span class="badge ${sc[n.status]||'badge-gray'}">${sl[n.status]||n.status}</span></td>
+      <td style="font-size:12px;color:var(--t2)">${who}</td>
+      <td style="color:var(--t2)">${fmtDate(n.createdAt)}</td>
+      <td>${actions}</td>
+    </tr>`;
+  });
+  ge('an-table').innerHTML = h+'</tbody></table>';
+}
+
+// إضافة أرقام
+function openAddNums(){
+  ge('bulk-txt').value='';
+  ge('bulk-preview').textContent='';
+  openModal('mo-addnums');
+}
+
+ge('bulk-txt').addEventListener('input', ()=>{
+  const nums = parseBulk(gv('bulk-txt'));
+  ge('bulk-preview').textContent = nums.length>0
+    ? '✅ '+nums.length+' رقم جاهز للإضافة'
+    : '';
+});
+
+async function addNumbers(){
+  const nums = parseBulk(gv('bulk-txt'));
+  if(!nums.length){ toast('لا توجد أرقام صالحة','e'); return; }
+
+  closeModal('mo-addnums');
+  toast('⏳ جاري إضافة '+nums.length+' رقم...','i');
+
+  try{
+    // جيب الأرقام الموجودة بالفعل (الطريقة الصح بدون .select)
+    const ex = new Set();
+    const exSnap = await db.collection('numbers').get();
+    exSnap.forEach(d => {
+      const ph = d.data().phone;
+      if(ph) ex.add(ph);
+    });
+
+    const newNums = nums.filter(p => !ex.has(p));
+    if(!newNums.length){ toast('كل الأرقام موجودة بالفعل ⚠️','e'); return; }
+
+    // إضافة على chunks بحد أقصى 400 لكل batch
+    const chunks = chunk(newNums, 400);
+    let added=0;
+    for(const ch of chunks){
+      const b = db.batch();
+      ch.forEach(ph => b.set(db.collection('numbers').doc(), {
+        phone: ph,
+        status: 'available',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }));
+      await b.commit();
+      added += ch.length;
+    }
+
+    const skipped = nums.length - added;
+    toast(`✅ تم إضافة ${added} رقم جديد${skipped>0?' ('+skipped+' مكرر تجاهلناه)':''}`, 's');
+    loadANums();
+  } catch(e){
+    toast('❌ خطأ في الإضافة: '+e.message,'e');
+  }
+}
+
+function parseBulk(txt){
+  return [...new Set(
+    txt.split(/[\n,;\s]+/)
+      .map(s => s.trim().replace(/[^0-9+]/g,''))
+      .filter(s => s.length>=7 && s.length<=15)
+  )];
+}
+
+async function deleteNumber(id, status){
+  const label = status==='done'?'رقم تم إرساله':status==='wip'?'رقم قيد العمل':'رقم';
+  const ok = await cfm('حذف الرقم', `هل تريد حذف هذا ${label}؟`, 'btn-danger', '🗑 حذف');
+  if(!ok) return;
+  await db.collection('numbers').doc(id).delete();
+  toast('🗑 تم الحذف','i');
+  loadANums();
+}
+
+// حذف مجمّع حسب الحالة
+async function deleteByStatus(){
+  // اسأل المستخدم أي حالة يحذف
+  const choice = await new Promise(res => {
+    const d = document.createElement('div');
+    d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML=`
+      <div style="background:var(--s1);border:1px solid var(--bd2);border-radius:20px;padding:28px;max-width:380px;width:100%;text-align:center">
+        <h3 style="font-size:17px;font-weight:900;margin-bottom:8px">🗑 حذف مجمّع</h3>
+        <p style="font-size:13px;color:var(--t2);margin-bottom:20px;line-height:1.7">اختار اللي عايز تحذفه:</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-warning" onclick="this.closest('div').dataset.r='available';this.closest('[style]').remove();window._delRes('available')">🔵 حذف الأرقام المتاحة فقط</button>
+          <button class="btn btn-danger" onclick="window._delRes('done')">✅ حذف الأرقام اللي اتعملت فقط</button>
+          <button class="btn btn-danger" onclick="window._delRes('all')" style="background:linear-gradient(135deg,#7c1010,#500)">☢️ حذف كل الأرقام</button>
+          <button class="btn btn-ghost" onclick="window._delRes(null)">إلغاء</button>
+        </div>
+      </div>`;
+    document.body.appendChild(d);
+    window._delRes = v => { d.remove(); delete window._delRes; res(v); };
+    d.addEventListener('click', e => { if(e.target===d){ d.remove(); delete window._delRes; res(null); } });
+  });
+
+  if(!choice) return;
+
+  const labelMap = {available:'الأرقام المتاحة', done:'الأرقام اللي اتعملت', all:'كل الأرقام'};
+  const ok = await cfm('تأكيد الحذف', `سيتم حذف ${labelMap[choice]}! لا يمكن التراجع!`, 'btn-danger', '🗑 حذف نهائي');
+  if(!ok) return;
+
+  toast('⏳ جاري الحذف...','i');
+  try{
+    let snap;
+    if(choice==='all'){
+      snap = await db.collection('numbers').get();
+    } else {
+      snap = await db.collection('numbers').where('status','==',choice).get();
+    }
+    if(snap.empty){ toast('لا توجد أرقام بهذه الحالة','e'); return; }
+
+    const chunks = chunk([...snap.docs], 400);
+    let deleted=0;
+    for(const ch of chunks){
+      const b=db.batch();
+      ch.forEach(d=>b.delete(d.ref));
+      await b.commit();
+      deleted+=ch.length;
+    }
+    toast(`🗑 تم حذف ${deleted} رقم بنجاح`,'s');
+    loadANums();
+  } catch(e){
+    toast('❌ خطأ: '+e.message,'e');
+  }
+}
+
+// تصدير أرقام
+function showExportModal(){ openModal('mo-export'); }
+
+function exportNumbers(status){
+  closeModal('mo-export');
+  const data = status ? allNums.filter(n=>n.status===status) : allNums;
+  if(!data.length){ toast('لا توجد بيانات للتصدير','e'); return; }
+
+  const header = 'الرقم,الحالة,المستخدم,التاريخ';
+  const rows = data.map(n => {
+    const who = n.doneBy||(n.assignedTo||'-');
+    const userName = uMap[who]||who;
+    return `${n.phone},${n.status},${userName},${fmtDate(n.createdAt)}`;
+  });
+  const label = status||'all';
+  downloadCSV(header+'\n'+rows.join('\n'), `starko-numbers-${label}.csv`);
+  toast('✅ تم التصدير','s');
+}
+
+// ══════════════════════════════════════════
+// ADMIN USERS
+// ══════════════════════════════════════════
+async function loadAUsers(){
+  if(!isAdm) return;
+  ge('au-table').innerHTML='<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  const snap = await db.collection('users').orderBy('doneNumbers','desc').get();
+  allUsers=[];
+  snap.forEach(d=>{
+    const u={id:d.id,...d.data()};
+    allUsers.push(u);
+    uMap[d.id] = u.name||u.email;
+  });
+
+  let t=0,a=0,b=0;
+  allUsers.forEach(u=>{ t++; if(u.banned)b++; else a++; });
+  st('au-total',t); st('au-active',a); st('au-banned',b);
+
+  filterUsers();
+}
+
+function filterUsers(){
+  const q = gv('us-q').toLowerCase();
+  const filtered = !q ? allUsers : allUsers.filter(u =>
+    (u.name||'').toLowerCase().includes(q) ||
+    (u.email||'').toLowerCase().includes(q)
+  );
+  renderUsers(filtered);
+}
+
+function renderUsers(users){
+  if(!users.length){
+    ge('au-table').innerHTML='<div class="empty-state"><div class="ei">👻</div><p>لا توجد نتائج</p></div>';
+    return;
+  }
+  let h='<table><thead><tr><th>الاسم</th><th>البريد</th><th>أرقام تم</th><th>الأرباح (ج)</th><th>الرصيد (ج)</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>';
+  users.forEach(u=>{
+    const st2 = u.banned
+      ? '<span class="badge badge-red">🚫 محظور</span>'
+      : '<span class="badge badge-green">✅ نشط</span>';
+    const banBtn = u.banned
+      ? `<button class="btn btn-ghost btn-xs" onclick="toggleBan('${u.id}',false)">🔓 رفع</button>`
+      : `<button class="btn btn-danger btn-xs" onclick="toggleBan('${u.id}',true)">🚫 حظر</button>`;
+    h+=`<tr>
+      <td style="cursor:pointer;color:var(--blue);font-weight:700" onclick="showUserDetail('${u.id}')">${u.name||'-'}</td>
+      <td style="color:var(--t2);font-size:12px">${u.email||'-'}</td>
+      <td><strong>${u.doneNumbers||0}</strong></td>
+      <td style="color:var(--green)">${(u.earnings||0).toFixed(1)}</td>
+      <td style="color:var(--orange)">${(u.availableBalance||0).toFixed(1)}</td>
+      <td>${st2}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap">
+        ${banBtn}
+        <button class="btn btn-ghost btn-xs" onclick="showUserDetail('${u.id}')">📊</button>
+      </td>
+    </tr>`;
+  });
+  ge('au-table').innerHTML = h+'</tbody></table>';
+}
+
+async function toggleBan(uid, ban){
+  const ok = await cfm(
+    ban?'حظر المستخدم':'رفع الحظر',
+    ban?'سيتم منع المستخدم من العمل على المنصة.':'سيستطيع المستخدم العمل مجدداً.'
+  );
+  if(!ok) return;
+  await db.collection('users').doc(uid).update({banned:ban});
+  toast(ban?'🚫 تم الحظر':'✅ تم رفع الحظر','i');
+  loadAUsers();
+}
+
+async function showUserDetail(uid){
+  const bd = ge('mo-user-body');
+  bd.innerHTML='<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  openModal('mo-user');
+
+  const [us,ls,ws] = await Promise.all([
+    db.collection('users').doc(uid).get(),
+    db.collection('logs').where('userId','==',uid).orderBy('createdAt','desc').limit(50).get(),
+    db.collection('withdrawals').where('userId','==',uid).orderBy('createdAt','desc').get()
+  ]);
+  const u = us.data();
+
+  // أرقام المستخدم
+  const logH = ls.empty
+    ? '<div class="empty-state"><div class="ei">📭</div><p>لا يوجد نشاط</p></div>'
+    : '<table><thead><tr><th>الرقم</th><th>الوقت</th></tr></thead><tbody>'
+      + ls.docs.map(d=>{
+          const l=d.data();
+          return `<tr><td class="mono-text">${l.phone}</td><td style="color:var(--t2)">${fmtDateTime(l.createdAt)}</td></tr>`;
+        }).join('')
+      + '</tbody></table>';
+
+  const wdSm = {
+    pending: '<span class="badge badge-orange">انتظار</span>',
+    approved:'<span class="badge badge-green">موافق</span>',
+    rejected:'<span class="badge badge-red">مرفوض</span>'
+  };
+  const wdH = ws.empty
+    ? '<div class="empty-state"><div class="ei">📭</div><p>لا توجد سحبات</p></div>'
+    : '<table><thead><tr><th>المبلغ</th><th>الطريقة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>'
+      + ws.docs.map(d=>{
+          const w=d.data();
+          return `<tr><td>${w.amount} ج</td><td>${w.method}</td><td>${wdSm[w.status]||w.status}</td><td style="color:var(--t2)">${fmtDate(w.createdAt)}</td></tr>`;
+        }).join('')
+      + '</tbody></table>';
+
+  bd.innerHTML=`
+    <div class="grid-4" style="margin-bottom:18px">
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-value green">${u.doneNumbers||0}</div><div class="stat-label">أرقام أرسلها</div></div>
+      <div class="stat-card orange"><div class="stat-icon">💰</div><div class="stat-value orange">${(u.earnings||0).toFixed(1)}</div><div class="stat-label">إجمالي الأرباح</div></div>
+      <div class="stat-card blue"><div class="stat-icon">💳</div><div class="stat-value blue">${(u.availableBalance||0).toFixed(1)}</div><div class="stat-label">رصيد متاح</div></div>
+      <div class="stat-card purple"><div class="stat-icon">🏦</div><div class="stat-value purple">${(u.withdrawnTotal||0).toFixed(1)}</div><div class="stat-label">إجمالي مسحوب</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-head"><h3>📋 آخر الأرقام المرسلة (50)</h3></div>
+      <div class="table-wrap">${logH}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>💸 سجل السحبات</h3></div>
+      <div class="table-wrap">${wdH}</div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════════════
+// ADMIN LOGS
+// ══════════════════════════════════════════
+async function loadALogs(){
+  if(!isAdm) return;
+  ge('al-table').innerHTML='<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+
+  // جيب uMap لو مش متحمّل
+  if(!Object.keys(uMap).length){
+    const us = await db.collection('users').get();
+    us.forEach(d=>{ uMap[d.id]=d.data().name||d.data().email; });
+  }
+
+  // ملء فلتر المستخدمين
+  const uf = ge('ls-u');
+  uf.innerHTML='<option value="">كل المستخدمين</option>';
+  Object.entries(uMap).forEach(([id,nm])=>{
+    uf.innerHTML += `<option value="${id}">${nm}</option>`;
+  });
+
+  const snap = await db.collection('logs').orderBy('createdAt','desc').limit(3000).get();
+  allLogs=[];
+  snap.forEach(d => allLogs.push({id:d.id,...d.data()}));
+  filtLogs=[...allLogs]; logPg=1; renderLogs();
+}
+
+function filterLogs(){
+  const q   = gv('ls-q').toLowerCase();
+  const uid = gv('ls-u');
+  filtLogs = allLogs.filter(l =>
+    (!q   || (l.phone||'').includes(q) || (l.userName||'').toLowerCase().includes(q)) &&
+    (!uid || l.userId===uid)
+  );
+  logPg=1; renderLogs();
+}
+
+function logPage(d){
+  const mp = Math.ceil(filtLogs.length/PAGE_SIZE)||1;
+  logPg = Math.max(1,Math.min(mp,logPg+d));
+  renderLogs();
+}
+
+function renderLogs(){
+  const start = (logPg-1)*PAGE_SIZE;
+  const page  = filtLogs.slice(start, start+PAGE_SIZE);
+  const mp    = Math.ceil(filtLogs.length/PAGE_SIZE)||1;
+  st('l-pginfo','صفحة '+logPg+' من '+mp);
+  st('l-count', filtLogs.length+' عملية');
+
+  if(!page.length){
+    ge('al-table').innerHTML='<div class="empty-state"><div class="ei">🔍</div><p>لا توجد نتائج</p></div>';
+    return;
+  }
+  let h='<table><thead><tr><th>المستخدم</th><th>الرقم</th><th>الوقت</th></tr></thead><tbody>';
+  page.forEach(l=>{
+    h+=`<tr>
+      <td style="font-size:12px;font-weight:700">${l.userName||uMap[l.userId]||'-'}</td>
+      <td class="mono-text">${l.phone||'-'}</td>
+      <td style="color:var(--t2)">${fmtDateTime(l.createdAt)}</td>
+    </tr>`;
+  });
+  ge('al-table').innerHTML = h+'</tbody></table>';
+}
+
+function exportLogs(){
+  const csv = 'المستخدم,الرقم,التاريخ\n'
+    + filtLogs.map(l=>`${l.userName||l.userId},${l.phone},${fmtDateTime(l.createdAt)}`).join('\n');
+  downloadCSV(csv,'starko-logs.csv');
+  toast('✅ تم التصدير','s');
+}
+
+// ══════════════════════════════════════════
+// ADMIN WITHDRAWALS
+// ══════════════════════════════════════════
+async function loadAWDs(){
+  if(!isAdm) return;
+  ge('aw-table').innerHTML='<div class="loading"><div class="spinner"></div>جاري التحميل...</div>';
+  const snap = await db.collection('withdrawals').orderBy('createdAt','desc').get();
+  allWDs=[];
+  snap.forEach(d => allWDs.push({id:d.id,...d.data()}));
+
+  const pnd = allWDs.filter(w=>w.status==='pending').length;
+  updateWDBadge(pnd);
+
+  filtWDs=[...allWDs]; renderWDs();
+}
+
+function filterWithdrawals(){
+  const f = gv('ws-f');
+  filtWDs = f ? allWDs.filter(w=>w.status===f) : [...allWDs];
+  renderWDs();
+}
+
+function renderWDs(){
+  if(!filtWDs.length){
+    ge('aw-table').innerHTML='<div class="empty-state"><div class="ei">📭</div><p>لا توجد طلبات</p></div>';
+    return;
+  }
+  const sm = {
+    pending: '<span class="badge badge-orange">⏳ معلق</span>',
+    approved:'<span class="badge badge-green">✅ موافق</span>',
+    rejected:'<span class="badge badge-red">❌ مرفوض</span>'
+  };
+  let h='<table><thead><tr><th>المستخدم</th><th>المبلغ</th><th>الطريقة</th><th>الحساب</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead><tbody>';
+  filtWDs.forEach(w=>{
+    const dt = fmtDate(w.createdAt);
+    const actions = w.status==='pending'
+      ? `<div style="display:flex;gap:5px">
+           <button class="btn btn-success btn-xs" onclick="approveWD('${w.id}','${w.userId}',${w.amount})">✅</button>
+           <button class="btn btn-danger btn-xs" onclick="rejectWD('${w.id}','${w.userId}',${w.amount})">❌</button>
+         </div>`
+      : '-';
+    h+=`<tr>
+      <td style="font-weight:700">${w.userName||'-'}</td>
+      <td><strong>${w.amount}</strong> ج</td>
+      <td>${w.method}</td>
+      <td class="mono-text">${w.account}</td>
+      <td>${sm[w.status]||w.status}</td>
+      <td style="color:var(--t2)">${dt}</td>
+      <td>${actions}</td>
+    </tr>`;
+  });
+  ge('aw-table').innerHTML = h+'</tbody></table>';
+}
+
+async function approveWD(id, uid, amt){
+  const ok = await cfm('قبول الطلب',`الموافقة على سحب ${amt} جنيه؟`,'btn-success','✅ موافقة');
+  if(!ok) return;
+
+  const b = db.batch();
+  b.update(db.collection('withdrawals').doc(id), {
+    status:'approved',
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  b.update(db.collection('users').doc(uid), {
+    pendingBalance:  firebase.firestore.FieldValue.increment(-amt),
+    withdrawnTotal:  firebase.firestore.FieldValue.increment(amt)
+  });
+  await b.commit();
+  toast('✅ تم القبول','s');
+  loadAWDs();
+}
+
+async function rejectWD(id, uid, amt){
+  const ok = await cfm('رفض الطلب',`رفض سحب ${amt} جنيه وإعادة الرصيد للمستخدم؟`);
+  if(!ok) return;
+
+  const b = db.batch();
+  b.update(db.collection('withdrawals').doc(id), {
+    status:'rejected',
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  b.update(db.collection('users').doc(uid), {
+    pendingBalance:   firebase.firestore.FieldValue.increment(-amt),
+    availableBalance: firebase.firestore.FieldValue.increment(amt)  // ← الرصيد يرجع
+  });
+  await b.commit();
+  toast('❌ تم الرفض وإعادة الرصيد','i');
+  loadAWDs();
+}
+
+// ══════════════════════════════════════════
+// ADMIN DATA MANAGEMENT
+// ══════════════════════════════════════════
+async function resetNumbers(){
+  const ok = await cfm('تحذير!','إعادة تعيين الأرقام المنتهية — ستصبح متاحة مرة أخرى!');
+  if(!ok) return;
+  const snap = await db.collection('numbers').where('status','==','done').get();
+  const chunks = chunk([...snap.docs],400);
+  for(const ch of chunks){
+    const b=db.batch();
+    ch.forEach(d => b.update(d.ref,{status:'available',assignedTo:null,doneBy:null,doneAt:null}));
+    await b.commit();
+  }
+  toast('✅ تم إعادة تعيين '+snap.size+' رقم','s');
+  loadANums();
+}
+
+async function deleteAllNumbers(){
+  const ok  = await cfm('حذف نهائي!','سيتم حذف كل الأرقام! لا يمكن التراجع!');
+  if(!ok) return;
+  const ok2 = await cfm('تأكيد أخير','هل أنت متأكد 100%؟ لا رجوع بعد هذا!');
+  if(!ok2) return;
+  const snap   = await db.collection('numbers').get();
+  const chunks = chunk([...snap.docs],400);
+  for(const ch of chunks){
+    const b=db.batch(); ch.forEach(d=>b.delete(d.ref)); await b.commit();
+  }
+  toast('🗑 تم حذف كل الأرقام','i');
+  loadANums();
+}
+</script>
+</body>
+</html>
